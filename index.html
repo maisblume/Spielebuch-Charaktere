@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Spielbuch-Charaktere</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spielbuch">
+<meta name="theme-color" content="#242327">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#242327; --card:#2d2c31; --card2:#333238; --ink:#f5efe2; --ink-soft:#a6a29a;
+    --shadow:#0c0c0e; --accent:#f0b23e; --accent-ink:#241d0d; --danger:#ef6a5c;
+    --c-scale:#4f7cf0; --c-pool:#ef5b52; --c-list:#f2c94c; --c-text:#4fd3c4;
+    --c-number:#57c46b; --c-fragment:#b47bee; --c-progress:#f2994a; --c-rating:#f0699f;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:'Space Grotesk',sans-serif;}
+  .phone{max-width:460px; margin:0 auto; min-height:100vh; background:var(--bg); display:flex; flex-direction:column; position:relative;}
+
+  .head{display:flex; align-items:center; gap:10px; padding:18px 20px 16px; border-bottom:3px solid var(--card2); position:sticky; top:0; background:var(--bg); z-index:5;}
+  .head button.back{background:var(--card); border:2.5px solid var(--ink-soft); border-radius:10px; font-size:18px; color:var(--ink); cursor:pointer; padding:3px 11px; font-family:'Space Grotesk',sans-serif; font-weight:700; box-shadow:3px 3px 0 var(--shadow);}
+  .head button.back:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--shadow);}
+  .head h1{font-family:'Archivo Black',sans-serif; font-size:18px; margin:0; flex:1; letter-spacing:-0.01em; line-height:1.2;}
+  .head .sub{font-size:11px; color:var(--ink-soft); font-weight:600; margin-top:2px;}
+  .head .icon-btn{background:var(--card); border:2.5px solid var(--ink-soft); border-radius:10px; font-size:16px; color:var(--ink); cursor:pointer; padding:6px 10px; box-shadow:3px 3px 0 var(--shadow);}
+  .head .icon-btn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--shadow);}
+  .head .icon-btn.danger{border-color:var(--danger); color:var(--danger);}
+
+  .body{flex:1; padding:20px 18px 60px;}
+
+  .label{font-family:'Archivo Black',sans-serif; font-size:12px; letter-spacing:0.05em; color:var(--ink-soft); margin:22px 2px 10px; text-transform:uppercase;}
+  .label:first-child{margin-top:2px;}
+  .label-row{display:flex; align-items:center; justify-content:space-between; margin:22px 2px 10px;}
+  .label-row .label{margin:0;}
+  .label-row button{background:var(--card); border:2.5px solid var(--card2); border-radius:9px; color:var(--ink); font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:11.5px; padding:7px 11px; cursor:pointer; box-shadow:3px 3px 0 var(--shadow);}
+  .label-row button:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--shadow);}
+
+  .card{background:var(--card); border:2.5px solid var(--card2); border-radius:14px; padding:14px 15px; margin-bottom:11px; box-shadow:4px 4px 0 var(--shadow); transition:transform .08s;}
+  .card.clickable{cursor:pointer;}
+  .card.clickable:active{transform:translate(2px,2px); box-shadow:2px 2px 0 var(--shadow);}
+  .card .name{font-family:'Archivo Black',sans-serif; font-size:15px; margin-bottom:3px;}
+  .card .meta{font-size:12px; color:var(--ink-soft); font-weight:600;}
+
+  .tpl-card{border-left:6px solid var(--accent);}
+  .tpl-actions{display:flex; gap:8px; margin-top:12px;}
+  .tpl-actions .plus{flex:1; background:var(--accent); color:var(--accent-ink); border:2.5px solid var(--ink); border-radius:9px; font-size:12.5px; font-weight:700; cursor:pointer; padding:9px 10px; font-family:'Space Grotesk',sans-serif; box-shadow:3px 3px 0 var(--shadow);}
+  .tpl-actions .plus:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--shadow);}
+  .tpl-actions .icon{background:var(--card2); border:2.5px solid var(--ink-soft); color:var(--ink); border-radius:9px; font-size:14px; cursor:pointer; padding:9px 12px; box-shadow:3px 3px 0 var(--shadow);}
+  .tpl-actions .icon:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--shadow);}
+
+  .empty{background:var(--card); border:2.5px dashed var(--card2); border-radius:14px; padding:22px 16px; text-align:center; color:var(--ink-soft); font-size:13px; font-weight:600;}
+
+  .backup-row{display:flex; gap:10px; margin-top:26px;}
+  .char-actions-row{display:flex; gap:10px; margin:0 0 18px;}
+  .backup-row button, .char-actions-row button{flex:1; background:var(--card); border:2.5px solid var(--card2); border-radius:10px; color:var(--ink); font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:12.5px; padding:10px; cursor:pointer; box-shadow:3px 3px 0 var(--shadow);}
+  .backup-row button:active, .char-actions-row button:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--shadow);}
+
+  /* blocks in play view */
+  .section-block{background:var(--card); border:2.5px solid var(--card2); border-radius:14px; padding:14px 15px 15px; margin-bottom:13px; box-shadow:4px 4px 0 var(--shadow);}
+  .section-block.progress{border-color:var(--accent);}
+  .section-title{font-family:'Archivo Black',sans-serif; font-size:13px; letter-spacing:0.03em; margin-bottom:11px; display:flex; align-items:center; justify-content:space-between; gap:8px;}
+  .section-title .tsx{display:flex; align-items:center; gap:8px;}
+  .section-title.collapsible{cursor:pointer;}
+  .section-title .chev{font-size:10.5px; color:var(--ink-soft); font-weight:600; flex-shrink:0; letter-spacing:0;}
+  .swatch{width:10px; height:10px; border-radius:3px; display:inline-block; flex-shrink:0;}
+
+  .field{margin-bottom:10px;}
+  .field:last-child{margin-bottom:0;}
+  .field label{display:block; font-size:11.5px; color:var(--ink-soft); font-weight:600; margin-bottom:5px;}
+  .field input[type=text], .field input[type=number], .field textarea, .field select{
+    width:100%; background:var(--card2); border:2px solid #3d3c42; border-radius:9px; color:var(--ink);
+    font-family:'Space Grotesk',sans-serif; font-size:14px; padding:9px 11px; font-weight:600;
+  }
+  .field textarea{resize:vertical; min-height:64px; font-weight:500;}
+  .field input:focus, .field textarea:focus, .field select:focus{outline:none; border-color:var(--accent);}
+  .field.checkline label{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink); cursor:pointer;}
+
+  .scale-row{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0;}
+  .scale-row + .scale-row{border-top:1px solid #3a393e;}
+  .scale-row .rname{font-size:13px; font-weight:600; flex:1;}
+  .boxes{display:flex; align-items:center; gap:4px;}
+  .boxes .plussign{font-size:13px; color:var(--ink-soft); margin-right:2px; font-weight:700;}
+  .box{width:24px; height:24px; border:2px solid var(--ink); border-radius:6px; display:flex; align-items:center; justify-content:center; cursor:pointer; background:var(--card2); flex-shrink:0;}
+  .box.filled{background:var(--box-color, var(--c-scale));}
+
+  .points-grid{display:flex; flex-wrap:wrap; gap:6px;}
+  .point{width:26px; height:26px; display:flex; align-items:center; justify-content:center; font-size:16px; cursor:pointer; opacity:0.28; filter:grayscale(1);}
+  .point.filled{opacity:1; filter:none;}
+
+  .letter-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:8px;}
+  .letter{aspect-ratio:1; border:2px solid var(--ink); border-radius:8px; display:flex; align-items:center; justify-content:center; font-family:'Archivo Black',sans-serif; font-size:13px; cursor:pointer; background:var(--card2);}
+  .letter.filled{background:var(--c-fragment); color:var(--accent-ink);}
+
+  .pool-row{display:flex; gap:10px;}
+  .pool-row .field{flex:1;}
+
+  .rating-block{border-top:1px solid #3a393e; padding:10px 0;}
+  .rating-block:first-child{border-top:none; padding-top:0;}
+  .rating-block input[type=text]{margin-bottom:7px;}
+
+  .list-line{display:flex; gap:8px; align-items:center; margin-bottom:8px;}
+  .list-line input{flex:1;}
+  .list-line .rm{background:var(--card2); border:2px solid var(--danger); color:var(--danger); border-radius:8px; width:32px; height:32px; flex-shrink:0; font-size:16px; font-weight:700; cursor:pointer;}
+  .add-line{width:100%; background:var(--card2); border:2px dashed var(--ink-soft); border-radius:9px; color:var(--ink-soft); font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:12.5px; padding:9px; cursor:pointer; margin-top:2px;}
+  .add-line:disabled{opacity:0.4; cursor:default;}
+  .list-count{font-size:11px; color:var(--ink-soft); font-weight:600; margin-top:6px; text-align:right;}
+
+  .toast{position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:var(--accent); color:var(--accent-ink); font-weight:700; font-size:12.5px; padding:10px 18px; border-radius:10px; border:2.5px solid var(--ink); box-shadow:4px 4px 0 var(--shadow); z-index:50; opacity:0; pointer-events:none; transition:opacity .2s; max-width:80%; text-align:center;}
+  .toast.show{opacity:1;}
+
+  .word-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:8px;}
+  .word-item{border:2px solid var(--ink); border-radius:8px; padding:8px 10px; font-size:12px; font-weight:600; cursor:pointer; background:var(--card2); text-align:center;}
+  .word-item.filled{background:var(--c-fragment); color:var(--accent-ink);}
+
+  .tagebuch-list{display:flex; flex-direction:column;}
+  .tb-row{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 0; border-bottom:1px solid #3a393e;}
+  .tb-row.no-divider{border-bottom:none; padding-bottom:2px;}
+  .tb-row.tb-sub{padding-left:18px; opacity:0.85;}
+  .tb-num{font-weight:700; font-size:13px; flex-shrink:0;}
+  .tb-free{padding:11px 0; border-bottom:1px solid #3a393e;}
+  .tb-free .tb-num{margin-bottom:3px;}
+  .tb-heading{font-size:11.5px; color:var(--ink-soft); font-weight:600; margin-bottom:6px;}
+  .tb-free textarea{width:100%; background:var(--card2); border:2px solid #3d3c42; border-radius:9px; color:var(--ink); font-family:'Space Grotesk',sans-serif; font-size:13px; padding:8px 10px; min-height:52px; font-weight:500;}
+
+  .ship-card{background:var(--card2); border-radius:10px; padding:11px; margin-bottom:10px;}
+  .ship-card .field{margin-bottom:8px;}
+  .ship-card .field:last-child{margin-bottom:0;}
+  .rm-ship{width:100%; margin-top:2px; background:#3a393e; border:2px solid var(--danger); color:var(--danger); border-radius:8px; padding:8px; font-weight:700; font-size:12px; cursor:pointer; font-family:'Space Grotesk',sans-serif;}
+
+  .dice-block{border-color:var(--c-progress);}
+  .dice-row{display:flex; gap:10px; align-items:flex-end;}
+  .dice-row .field{flex:1; margin:0;}
+  .dice-btn{background:var(--accent); color:var(--accent-ink); border:2.5px solid var(--ink); border-radius:10px; font-weight:700; font-size:13.5px; padding:0 16px; height:41px; cursor:pointer; box-shadow:3px 3px 0 var(--shadow); font-family:'Space Grotesk',sans-serif; white-space:nowrap; flex-shrink:0;}
+  .dice-btn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--shadow);}
+  .dice-result{margin-top:12px; background:var(--card2); border-radius:10px; padding:13px; text-align:center; font-weight:700; font-size:13px; color:var(--ink-soft);}
+  .dice-result .total{font-family:'Archivo Black',sans-serif; font-size:30px; color:var(--accent); display:block; margin-bottom:3px;}
+
+  .del-fab{margin-top:26px; width:100%; background:var(--card); border:2.5px solid var(--danger); color:var(--danger); border-radius:12px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:13px; padding:13px; cursor:pointer; box-shadow:4px 4px 0 var(--shadow);}
+  .del-fab:active{transform:translate(2px,2px); box-shadow:2px 2px 0 var(--shadow);}
+
+  /* ---- modal ---- */
+  .modal-overlay{position:fixed; inset:0; background:rgba(0,0,0,.65); display:none; align-items:center; justify-content:center; z-index:100; padding:20px;}
+  .modal-card{background:var(--card); border:3px solid var(--ink); border-radius:16px; padding:20px; max-width:340px; width:100%; box-shadow:6px 6px 0 var(--shadow);}
+  .modal-title{font-family:'Archivo Black',sans-serif; font-size:15px; margin-bottom:9px;}
+  .modal-msg{font-size:13px; color:var(--ink-soft); font-weight:600; line-height:1.5; margin-bottom:18px;}
+  .modal-btns{display:flex; gap:10px;}
+  .modal-btns button{flex:1; padding:11px; border-radius:10px; border:2.5px solid var(--ink); font-weight:700; font-family:'Space Grotesk',sans-serif; font-size:13px; cursor:pointer;}
+  .modal-cancel{background:var(--card2); color:var(--ink); border-color:var(--ink-soft) !important;}
+  .modal-confirm{background:var(--accent); color:var(--accent-ink);}
+  .modal-confirm.danger{background:var(--danger); color:#1a0e0c;}
+</style>
+</head>
+<body>
+<div class="phone" id="app"></div>
+<div class="toast" id="toast"></div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-card">
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-msg" id="modalMsg"></div>
+    <div class="modal-btns">
+      <button class="modal-cancel" id="modalCancel">Abbrechen</button>
+      <button class="modal-confirm" id="modalConfirm">Bestätigen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- Fest eingebaute Vorlagen ---------- */
+/* ---------- Fabled Lands: feste Daten ---------- */
+const FL_BAND1_CODEWORDS = ["Abenteuer","Abrechnung","Absolution","Adlerauge","Ahorn","Aklar","Alissia","Almanach","Almosen","Altruist","Amboss","Amcha","Angriff","Angst","Anhöhe","Anker","Apfel","Arche","Arie","Artefakt","Arterie","Arznei","Asche","Assistent","Attentäter","Aufstand","Aufstieg","Ausbeutung","Ausbruch","Ausgleich","Aushilfe","Ausschlag","Axt","Azur"];
+const FL_BAND2_CODEWORDS = ["Calamares","Calcium","Campus","Canaille","Casanova","Casino","Cello","Cembalo","Chamäleon","Champion","Chance","Chanson","Chaos","Charade","Charakter","Charme","Charta","Cheops","Chiffre","Chili","Chimäre","Chlamys","Chor","Chronik","Clan","Collier","Combo","Courage","Coyote","Crew","Curry"];
+
+const FL_BAND1_TAGEBUCH_DEFS = [
+  {type:'num', number:10, boxes:4}, {type:'sub', label:'Stadthaus', boxes:1},
+  {type:'num', number:16, boxes:1}, {type:'num', number:19, boxes:3},
+  {type:'free', number:46, heading:'Investiertes Geld:'},
+  {type:'num', number:91, boxes:1}, {type:'num', number:100, boxes:0}, {type:'sub', label:'Stadthaus', boxes:1},
+  {type:'free', number:104, heading:'Investiertes Geld:'},
+  {type:'num', number:116, boxes:1}, {type:'num', number:160, boxes:1}, {type:'num', number:169, boxes:1}, {type:'num', number:175, boxes:1},
+  {type:'free', number:177, heading:'Gegenstände im Stadthaus:'},
+  {type:'num', number:199, boxes:1}, {type:'num', number:207, boxes:1}, {type:'num', number:232, boxes:1}, {type:'num', number:233, boxes:1}, {type:'num', number:264, boxes:1},
+  {type:'free', number:300, heading:'Gegenstände im Stadthaus:'},
+  {type:'num', number:305, boxes:1}, {type:'num', number:310, boxes:1},
+  {type:'free', number:327, heading:'Gelagerte Gegenstände:'},
+  {type:'num', number:331, boxes:1}, {type:'num', number:337, boxes:1}, {type:'num', number:361, boxes:1}, {type:'num', number:398, boxes:1},
+  {type:'num', number:400, boxes:0}, {type:'sub', label:'Stadthaus', boxes:1}, {type:'num', number:403, boxes:1}, {type:'num', number:409, boxes:1},
+  {type:'free', number:434, heading:'Gelagerte Gegenstände:'},
+  {type:'num', number:446, boxes:1}, {type:'num', number:454, boxes:1}, {type:'num', number:473, boxes:1}, {type:'num', number:496, boxes:1}, {type:'num', number:504, boxes:1}, {type:'num', number:542, boxes:1},
+  {type:'free', number:605, heading:'Eingezahltes Geld:'},
+  {type:'num', number:610, boxes:1}, {type:'num', number:612, boxes:1}, {type:'num', number:619, boxes:1}, {type:'num', number:635, boxes:1}, {type:'num', number:645, boxes:1}, {type:'num', number:649, boxes:1}, {type:'num', number:655, boxes:1}, {type:'num', number:667, boxes:1},
+];
+const FL_BAND2_TAGEBUCH_DEFS = [
+  {type:'num', number:44, boxes:0}, {type:'sub', label:'Hütte', boxes:1},
+  {type:'num', number:49, boxes:1}, {type:'num', number:56, boxes:1}, {type:'num', number:57, boxes:1}, {type:'num', number:68, boxes:1},
+  {type:'free', number:74, heading:'Gegenstände in der Hütte:'},
+  {type:'num', number:84, boxes:1}, {type:'num', number:105, boxes:1}, {type:'num', number:120, boxes:1}, {type:'num', number:143, boxes:1}, {type:'num', number:183, boxes:1}, {type:'num', number:216, boxes:1},
+  {type:'free', number:335, heading:'Gegenstände im Haus:'},
+  {type:'num', number:351, boxes:3}, {type:'num', number:466, boxes:1}, {type:'num', number:470, boxes:1}, {type:'num', number:477, boxes:1}, {type:'num', number:494, boxes:1}, {type:'num', number:509, boxes:1}, {type:'num', number:515, boxes:1},
+  {type:'num', number:571, boxes:0}, {type:'sub', label:'Akademie', boxes:1},
+  {type:'num', number:576, boxes:1},
+  {type:'free', number:607, heading:'Gegenstände in der Akademie:'},
+  {type:'num', number:651, boxes:1},
+  {type:'free', number:652, heading:'Investiertes Geld:'},
+  {type:'num', number:659, boxes:1}, {type:'num', number:680, boxes:1}, {type:'num', number:692, boxes:1},
+];
+function makeTagebuchRows(defs, prefix){ return defs.map((d,i)=>({id:prefix+'_'+i, ...d})); }
+
+const BUILTIN_TEMPLATES = [
+  {
+    id:'t_solo', builtin:true,
+    name:'Abenteuer-Bücher Christopher Bünte',
+    desc:'Klassisches System · Fragmente, Waffen, Rüstung',
+    sections:[
+      {id:'s1', title:'Übersicht', color:'var(--c-text)', blocks:[
+        {id:'name', type:'text', label:'Name'},
+      ]},
+      {id:'s2', title:'Attribute', color:'var(--c-scale)', blocks:[
+        {id:'attribute', type:'scaleRows', label:'Attribute', max:3, plus:true, rows:['Gelehrtheit','Intelligenz','Wahrnehmung','Gewandtheit','Körperkraft']},
+      ]},
+      {id:'s3', title:'Fertigkeiten', color:'var(--c-scale)', blocks:[
+        {id:'fertigkeiten', type:'scaleRows', label:'Fertigkeiten', max:3, plus:true, rows:['Alte Sprachen','Balancieren','Gassenwissen','Klettern','Lügen','Menschenkenntnis','Schleichen','Schlösserknacken','Spurenlesen','Taschendiebstahl','Verhandeln']},
+      ]},
+      {id:'s4', title:'Lebenspunkte', color:'var(--c-pool)', blocks:[
+        {id:'lebenspunkte', type:'iconPoints', label:'Lebenspunkte', max:25, icon:'❤️'},
+      ]},
+      {id:'s5', title:'Waffen', color:'var(--c-rating)', blocks:[
+        {id:'waffen', type:'namedRatingRows', label:'Waffen', rows:3, ratingMax:3, ratingLabel:'Angriff'},
+      ]},
+      {id:'s6', title:'Rüstung', color:'var(--c-rating)', blocks:[
+        {id:'ruestung', type:'namedRatingRows', label:'Rüstung', rows:2, ratingMax:3, ratingLabel:'Abwehr'},
+      ]},
+      {id:'s7', title:'Gold und Schätze', color:'var(--c-text)', blocks:[
+        {id:'gold', type:'freetext', label:'Gold und Schätze'},
+      ]},
+      {id:'s8', title:'Ausrüstung', color:'var(--c-list)', blocks:[
+        {id:'ausruestung', type:'textList', label:'Ausrüstung', max:null},
+      ]},
+      {id:'s9', title:'Fragmente', color:'var(--c-fragment)', blocks:[
+        {id:'fragmente', type:'letterGrid', label:'Fragmente', letters:'ABCDEFGHIJKLMNOPQRS'.split('')},
+      ]},
+    ]
+  },
+  {
+    id:'t_fabled', builtin:true,
+    name:'Abenteuer-Bücher Fabled Lands',
+    desc:'Aktionsblatt + Schiffsladeverzeichnis · Band 1 & 2',
+    sections:[
+      {id:'s1', title:'Übersicht', color:'var(--c-text)', blocks:[
+        {id:'name', type:'text', label:'Name'},
+        {id:'beruf', type:'text', label:'Beruf'},
+        {id:'gottheit', type:'text', label:'Gottheit'},
+        {id:'stufe', type:'number', label:'Stufe'},
+        {id:'verteidigung', type:'number', label:'Verteidigung'},
+      ]},
+      {id:'s2', title:'Fähigkeiten', color:'var(--c-number)', blocks:[
+        {id:'faehigkeiten', type:'numberRows', label:'Fähigkeiten', rows:['Charisma','Kampfkraft','Zauberkraft','Heiligkeit','Naturwissen','Diebeskunst']},
+      ]},
+      {id:'s3', title:'Lebenskraft', color:'var(--c-pool)', blocks:[
+        {id:'lebenskraft', type:'resourcePool', label:'Lebenskraft'},
+      ]},
+      {id:'s4', title:'Wiederbelebungsvertrag', color:'var(--c-text)', blocks:[
+        {id:'wiederbelebung', type:'freetext', label:'Wiederbelebungsvertrag'},
+      ]},
+      {id:'s5', title:'Titel und Ehrungen', color:'var(--c-list)', blocks:[
+        {id:'titel', type:'textList', label:'Titel und Ehrungen', max:null},
+      ]},
+      {id:'s6', title:'Besitztümer', color:'var(--c-list)', blocks:[
+        {id:'besitztuemer', type:'textList', label:'Besitztümer', max:12},
+      ]},
+      {id:'s7', title:'Geld', color:'var(--c-number)', blocks:[
+        {id:'geld', type:'number', label:'Geld (in Shards)'},
+      ]},
+      {id:'s8', title:'Segnungen', color:'var(--c-list)', blocks:[
+        {id:'segnungen', type:'textList', label:'Segnungen', max:null},
+      ]},
+      {id:'s9', title:'Schiffsladeverzeichnis', color:'var(--c-progress)', blocks:[
+        {id:'schiffe', type:'shipTable', label:'Schiffe'},
+      ]},
+      {id:'s10', title:'Abenteuer-Notizbuch', color:'var(--c-text)', blocks:[
+        {id:'notizbuch', type:'freetext', label:'Notizen und Aufzeichnungen'},
+      ]},
+      {id:'s11', title:'Band 1 · Codewörter', color:'var(--c-fragment)', collapsible:true, blocks:[
+        {id:'b1_codewoerter', type:'fixedChecklist', label:'Codewörter (Kampf um das Königreich)', words:FL_BAND1_CODEWORDS},
+      ]},
+      {id:'s12', title:'Band 1 · Tagebuch', color:'var(--c-progress)', collapsible:true, blocks:[
+        {id:'b1_tagebuch', type:'tagebuch', label:'Tagebuch (Kampf um das Königreich)', rows:makeTagebuchRows(FL_BAND1_TAGEBUCH_DEFS,'b1')},
+      ]},
+      {id:'s13', title:'Band 2 · Codewörter', color:'var(--c-fragment)', collapsible:true, blocks:[
+        {id:'b2_codewoerter', type:'fixedChecklist', label:'Codewörter (Das Meer des Schreckens)', words:FL_BAND2_CODEWORDS},
+      ]},
+      {id:'s14', title:'Band 2 · Tagebuch', color:'var(--c-progress)', collapsible:true, blocks:[
+        {id:'b2_tagebuch', type:'tagebuch', label:'Tagebuch (Das Meer des Schreckens)', rows:makeTagebuchRows(FL_BAND2_TAGEBUCH_DEFS,'b2')},
+      ]},
+    ]
+  },
+];
+const PROGRESS_SECTION = {title:'Spielfortschritt', color:'var(--accent)', progress:true, blocks:[
+  {id:'progress_absatz', type:'number', label:'Aktueller Absatz'},
+  {id:'progress_notes', type:'freetext', label:'Notizen zum Fortschritt'},
+]};
+
+/* ---------- Default-Werte pro Blocktyp ---------- */
+function defaultValue(block){
+  switch(block.type){
+    case 'text': return '';
+    case 'number': return '';
+    case 'freetext': return '';
+    case 'numberRows': { const o={}; block.rows.forEach(r=>o[r]=''); return o; }
+    case 'scaleRows': { const o={}; block.rows.forEach(r=>o[r]=0); return o; }
+    case 'resourcePool': return {max:'', current:''};
+    case 'iconPoints': return block.max;
+    case 'letterGrid': { const o={}; block.letters.forEach(l=>o[l]=false); return o; }
+    case 'namedRatingRows': return Array.from({length:block.rows}, ()=>({name:'', rating:0}));
+    case 'textList': return [];
+    case 'fixedChecklist': { const o={}; block.words.forEach(w=>o[w]=false); return o; }
+    case 'tagebuch': { const o={}; block.rows.forEach(r=>o[r.id] = (r.type==='free'?'':0)); return o; }
+    case 'shipTable': return [];
+    default: return null;
+  }
+}
+function newCharacterValues(tpl){
+  const v = {};
+  tpl.sections.forEach(s=>s.blocks.forEach(b=>v[b.id]=defaultValue(b)));
+  PROGRESS_SECTION.blocks.forEach(b=>v[b.id]=defaultValue(b));
+  return v;
+}
+
+/* ---------- Storage ---------- */
+const STORAGE_KEY = 'spielbuchAppData_v3';
+function loadData(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(raw){ try{ const d = JSON.parse(raw); if(!d.templates) d.templates=[]; if(!d.characters) d.characters=[]; return d; }catch(e){} }
+  return { characters: demoCharacters(), templates: [] };
+}
+function saveData(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(DATA)); }
+function allTemplates(){ return BUILTIN_TEMPLATES; }
+function tplOf(c){ return allTemplates().find(t=>t.id===c.templateId); }
+
+function demoCharacters(){
+  const solo = BUILTIN_TEMPLATES.find(t=>t.id==='t_solo');
+  const c1v = newCharacterValues(solo);
+  c1v.name = 'Fenwick Graufeder';
+  c1v.attribute = {Gelehrtheit:2, Intelligenz:2, Wahrnehmung:3, Gewandtheit:1, Körperkraft:1};
+  c1v.fertigkeiten = {'Alte Sprachen':1,'Balancieren':0,'Gassenwissen':2,'Klettern':1,'Lügen':1,'Menschenkenntnis':0,'Schleichen':2,'Schlösserknacken':0,'Spurenlesen':1,'Taschendiebstahl':0,'Verhandeln':1};
+  c1v.lebenspunkte = 18;
+  c1v.waffen = [{name:'Kurzschwert', rating:2}, {name:'Wurfmesser', rating:1}, {name:'', rating:0}];
+  c1v.ruestung = [{name:'Lederrüstung', rating:1}, {name:'', rating:0}];
+  c1v.gold = '32 Goldstücke, ein silberner Ring';
+  c1v.ausruestung = ['Seil (10m)', 'Fackeln (3)', 'Reiseproviant'];
+  c1v.fragmente = {A:true,B:true,C:false,D:true,E:false,F:false,G:false,H:false,I:false,J:false,K:false,L:false,M:false,N:false,O:false,P:false,Q:false,R:false,S:false};
+  c1v.progress_absatz = 47;
+  c1v.progress_notes = 'Bei der Wegkreuzung nach Norden abgebogen. Muss noch prüfen, ob die Wache in der Taverne etwas verrät.';
+
+  return [
+    {id:'c1', templateId:'t_solo', values:c1v},
+  ];
+}
+
+let DATA = loadData();
+let view = 'home';
+let currentCharId = null;
+let expandedSections = {};
+
+function charName(c){ return c.values.name || '(unbenannt)'; }
+function uid(p){ return (p||'c')+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('show'), 1900);
+}
+function hideModal(){ document.getElementById('modalOverlay').style.display='none'; }
+function showConfirm({title, message, confirmText='Bestätigen', danger=false, onConfirm}){
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalMsg').textContent = message;
+  const cbtn = document.getElementById('modalConfirm');
+  cbtn.textContent = confirmText;
+  cbtn.className = 'modal-confirm' + (danger ? ' danger' : '');
+  document.getElementById('modalOverlay').style.display='flex';
+  cbtn.onclick = ()=>{ hideModal(); onConfirm(); };
+  document.getElementById('modalCancel').onclick = hideModal;
+}
+document.getElementById('modalOverlay').addEventListener('click', (e)=>{ if(e.target.id==='modalOverlay') hideModal(); });
+
+/* ---------- Rendering: Home ---------- */
+function renderHome(){
+  const chars = DATA.characters;
+  const tpls = allTemplates();
+  return `
+  <div class="head">
+    <h1>Spielbuch-Charaktere</h1>
+  </div>
+  <div class="body">
+    <div class="label">Vorlagen</div>
+    ${tpls.map(t=>`
+      <div class="card tpl-card">
+        <div class="name">${esc(t.name)}</div>
+        <div class="meta">${esc(t.desc || '')}</div>
+        <div class="tpl-actions">
+          <button class="plus" data-action="newChar" data-tpl="${t.id}">+ Charakter</button>
+        </div>
+      </div>
+    `).join('')}
+
+    <div class="label">Charaktere</div>
+    ${chars.length===0 ? `<div class="empty">Noch keine Charaktere. Wähle oben eine Vorlage.</div>` :
+      chars.map(c=>{
+        const t = tplOf(c);
+        const absatz = c.values.progress_absatz;
+        return `<div class="card clickable" data-action="openChar" data-id="${c.id}">
+          <div class="name">${esc(charName(c))}</div>
+          <div class="meta">${esc(t? t.name : '?')}${absatz ? ' · Absatz '+esc(String(absatz)) : ''}</div>
+        </div>`;
+      }).join('')
+    }
+
+    <div class="backup-row">
+      <button data-action="exportData">Sichern (Export)</button>
+      <button data-action="importData">Laden (Import)</button>
+    </div>
+  </div>`;
+}
+
+/* ---------- Rendering: Play ---------- */
+function renderPlay(){
+  const c = DATA.characters.find(x=>x.id===currentCharId);
+  if(!c){ view='home'; return renderHome(); }
+  const t = tplOf(c);
+  const sections = [...t.sections, PROGRESS_SECTION];
+  return `
+  <div class="head">
+    <button class="back" data-action="goHome">←</button>
+    <div>
+      <h1>${esc(charName(c))}</h1>
+      <div class="sub">${esc(t.name)}</div>
+    </div>
+    <button class="icon-btn danger" data-action="deleteChar" data-id="${c.id}">🗑</button>
+  </div>
+  <div class="body">
+    <div class="char-actions-row">
+      <button data-action="duplicateChar" data-id="${c.id}">⎘ Duplizieren</button>
+      <button data-action="restartChar" data-id="${c.id}">↺ Neu starten</button>
+    </div>
+    ${(c.templateId==='t_solo' || c.templateId==='t_fabled') ? renderDiceSection(c) : ''}
+    ${sections.map(sec=>renderSection(sec, c)).join('')}
+  </div>`;
+}
+
+function renderDiceSection(c){
+  return `<div class="section-block dice-block">
+    <div class="section-title"><span class="swatch" style="background:var(--c-progress)"></span>Würfelwurf (2W6 + Bonus)</div>
+    <div class="dice-row">
+      <div class="field"><label>Bonus</label><input type="number" inputmode="numeric" id="diceBonusInput" value="0"></div>
+      <button class="dice-btn" data-action="rollDice">🎲 Würfeln</button>
+    </div>
+    <div class="dice-result" id="diceResult">Noch nicht gewürfelt</div>
+  </div>`;
+}
+
+function renderSection(sec, c){
+  const collapsible = !!sec.collapsible;
+  const key = c.id+'|'+sec.id;
+  const collapsed = collapsible && !expandedSections[key];
+  return `<div class="section-block ${sec.progress?'progress':''}">
+    <div class="section-title ${collapsible?'collapsible':''}" ${collapsible?`data-action="toggleSection" data-sec="${sec.id}"`:''}>
+      <span class="tsx"><span class="swatch" style="background:${sec.color}"></span>${esc(sec.title)}</span>
+      ${collapsible ? `<span class="chev">${collapsed?'▸ aufklappen':'▾ zuklappen'}</span>` : ''}
+    </div>
+    ${(!collapsible || !collapsed) ? sec.blocks.map(b=>renderBlock(b, c)).join('') : ''}
+  </div>`;
+}
+
+function renderBlock(b, c){
+  const val = c.values[b.id];
+  switch(b.type){
+    case 'text':
+      return `<div class="field"><label>${esc(b.label)}</label>
+        <input type="text" data-bind="${b.id}" value="${escAttr(val)}"></div>`;
+    case 'number':
+      return `<div class="field"><label>${esc(b.label)}</label>
+        <input type="number" inputmode="numeric" data-bind="${b.id}" value="${escAttr(val)}"></div>`;
+    case 'freetext':
+      return `<div class="field"><label>${esc(b.label)}</label>
+        <textarea data-bind="${b.id}">${esc(val)}</textarea></div>`;
+    case 'numberRows':
+      return `<div class="field"><label>${esc(b.label)}</label>
+        ${b.rows.map(r=>`<div class="scale-row">
+          <div class="rname">${esc(r)}</div>
+          <input type="number" inputmode="numeric" style="width:64px;text-align:center" data-bind-sub="${b.id}|${r}" value="${escAttr(val[r])}">
+        </div>`).join('')}
+      </div>`;
+    case 'scaleRows':
+      return `<div class="field"><label>${esc(b.label)}</label>
+        ${b.rows.map(r=>`<div class="scale-row">
+          <div class="rname">${esc(r)}</div>
+          <div class="boxes">${b.plus?'<span class="plussign">+</span>':''}
+            ${Array.from({length:b.max}).map((_,i)=>`<div class="box ${val[r]>i?'filled':''}" style="--box-color:var(--c-scale)" data-action="scaleClick" data-block="${b.id}" data-row="${r}" data-val="${i+1}"></div>`).join('')}
+          </div>
+        </div>`).join('')}
+      </div>`;
+    case 'resourcePool':
+      return `<div class="field"><label>${esc(b.label)}</label>
+        <div class="pool-row">
+          <div class="field"><label>Maximalwert</label><input type="number" inputmode="numeric" data-bind-sub="${b.id}|max" value="${escAttr(val.max)}"></div>
+          <div class="field"><label>Aktueller Wert</label><input type="number" inputmode="numeric" data-bind-sub="${b.id}|current" value="${escAttr(val.current)}"></div>
+        </div>
+      </div>`;
+    case 'iconPoints':
+      return `<div class="field"><label>${esc(b.label)} (${val}/${b.max})</label>
+        <div class="points-grid">
+          ${Array.from({length:b.max}).map((_,i)=>`<div class="point ${val>i?'filled':''}" data-action="pointsClick" data-block="${b.id}" data-val="${i+1}">${b.icon}</div>`).join('')}
+        </div>
+      </div>`;
+    case 'letterGrid':
+      return `<div class="field"><label>${esc(b.label)}</label>
+        <div class="letter-grid">
+          ${b.letters.map(l=>`<div class="letter ${val[l]?'filled':''}" data-action="letterClick" data-block="${b.id}" data-letter="${l}">${l}</div>`).join('')}
+        </div>
+      </div>`;
+    case 'namedRatingRows':
+      return `<div class="field"><label>${esc(b.label)}</label>
+        ${val.map((row,i)=>`<div class="rating-block">
+          <input type="text" placeholder="Name" data-bind-arr="${b.id}|${i}|name" value="${escAttr(row.name)}">
+          <div class="scale-row" style="border:none;padding:0;">
+            <div class="rname">${esc(b.ratingLabel)}</div>
+            <div class="boxes"><span class="plussign">+</span>
+              ${Array.from({length:b.ratingMax}).map((_,j)=>`<div class="box ${row.rating>j?'filled':''}" style="--box-color:var(--c-rating)" data-action="arrRatingClick" data-block="${b.id}" data-idx="${i}" data-val="${j+1}"></div>`).join('')}
+            </div>
+          </div>
+        </div>`).join('')}
+      </div>`;
+    case 'textList':
+      return `<div class="field"><label>${esc(b.label)}${b.max?` (max. ${b.max})`:''}</label>
+        ${val.map((line,i)=>`<div class="list-line">
+          <input type="text" data-bind-listitem="${b.id}|${i}" value="${escAttr(line)}">
+          <div class="rm" data-action="listRemove" data-block="${b.id}" data-idx="${i}">×</div>
+        </div>`).join('')}
+        <button class="add-line" data-action="listAdd" data-block="${b.id}" ${b.max && val.length>=b.max ? 'disabled':''}>+ Eintrag hinzufügen</button>
+        ${b.max ? `<div class="list-count">${val.length}/${b.max}</div>` : ''}
+      </div>`;
+    case 'fixedChecklist':
+      return `<div class="field"><label>${esc(b.label)}</label>
+        <div class="word-grid">
+          ${b.words.map(w=>`<div class="word-item ${val[w]?'filled':''}" data-action="wordClick" data-block="${b.id}" data-word="${escAttr(w)}">${esc(w)}</div>`).join('')}
+        </div>
+      </div>`;
+    case 'tagebuch':
+      return `<div class="field"><label>${esc(b.label)}</label>
+        <div class="tagebuch-list">
+          ${b.rows.map((r,i)=>{
+            const nextIsSub = b.rows[i+1] && b.rows[i+1].type==='sub';
+            if(r.type==='num'){
+              return `<div class="tb-row ${nextIsSub?'no-divider':''}"><div class="tb-num">${r.number}</div><div class="boxes">
+                ${Array.from({length:r.boxes}).map((_,j)=>`<div class="box ${val[r.id]>j?'filled':''}" style="--box-color:var(--c-progress)" data-action="tbBoxClick" data-block="${b.id}" data-row="${r.id}" data-val="${j+1}"></div>`).join('')}
+              </div></div>`;
+            } else if(r.type==='sub'){
+              return `<div class="tb-row tb-sub"><div class="tb-num">${esc(r.label)}</div><div class="boxes">
+                ${Array.from({length:r.boxes}).map((_,j)=>`<div class="box ${val[r.id]>j?'filled':''}" style="--box-color:var(--c-progress)" data-action="tbBoxClick" data-block="${b.id}" data-row="${r.id}" data-val="${j+1}"></div>`).join('')}
+              </div></div>`;
+            } else {
+              return `<div class="tb-free"><div class="tb-num">${r.number}</div><div class="tb-heading">${esc(r.heading)}</div>
+                <textarea data-bind-tb="${b.id}|${r.id}">${esc(val[r.id])}</textarea></div>`;
+            }
+          }).join('')}
+        </div>
+      </div>`;
+    case 'shipTable':
+      return `<div class="field"><label>${esc(b.label)}</label>
+        ${val.map((ship,i)=>`<div class="ship-card">
+          <div class="field"><label>Schiffstyp</label><input type="text" data-bind-ship="${b.id}|${i}|typ" value="${escAttr(ship.typ)}"></div>
+          <div class="field"><label>Name</label><input type="text" data-bind-ship="${b.id}|${i}|name" value="${escAttr(ship.name)}"></div>
+          <div class="field"><label>Qualität der Mannschaft</label><input type="text" data-bind-ship="${b.id}|${i}|mannschaft" value="${escAttr(ship.mannschaft)}"></div>
+          <div class="field"><label>Ladekapazität</label><input type="text" data-bind-ship="${b.id}|${i}|kapazitaet" value="${escAttr(ship.kapazitaet)}"></div>
+          <div class="field"><label>Momentane Fracht</label><input type="text" data-bind-ship="${b.id}|${i}|fracht" value="${escAttr(ship.fracht)}"></div>
+          <div class="field"><label>Aktueller Ankerplatz</label><input type="text" data-bind-ship="${b.id}|${i}|ankerplatz" value="${escAttr(ship.ankerplatz)}"></div>
+          <button class="rm-ship" data-action="shipRemove" data-block="${b.id}" data-idx="${i}">Schiff entfernen</button>
+        </div>`).join('')}
+        <button class="add-line" data-action="shipAdd" data-block="${b.id}">+ Schiff hinzufügen</button>
+      </div>`;
+    default: return '';
+  }
+}
+
+
+function esc(v){ if(v===undefined||v===null) return ''; return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escAttr(v){ return esc(v).replace(/"/g,'&quot;'); }
+
+/* ---------- Mount / Render loop ---------- */
+function render(){
+  const app = document.getElementById('app');
+  if(view==='home') app.innerHTML = renderHome();
+  else if(view==='play') app.innerHTML = renderPlay();
+}
+render();
+
+/* ---------- Events ---------- */
+document.addEventListener('click', (e)=>{
+  const el = e.target.closest('[data-action]');
+  if(!el) return;
+  const action = el.dataset.action;
+  const c = ()=>DATA.characters.find(x=>x.id===currentCharId);
+
+  if(action==='goHome'){ view='home'; render(); }
+
+  else if(action==='newChar'){
+    const tpl = allTemplates().find(x=>x.id===el.dataset.tpl);
+    const name = prompt('Name des Charakters:');
+    if(name===null) return;
+    const ch = { id:uid('c'), templateId:tpl.id, values:newCharacterValues(tpl) };
+    ch.values.name = name.trim() || 'Neuer Charakter';
+    DATA.characters.push(ch); saveData();
+    currentCharId = ch.id; view='play'; render();
+  }
+
+  else if(action==='openChar'){ currentCharId = el.dataset.id; view='play'; render(); }
+
+  else if(action==='deleteChar'){
+    const ch = DATA.characters.find(x=>x.id===el.dataset.id);
+    showConfirm({
+      title:'Charakter löschen?',
+      message:`"${charName(ch)}" wird dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.`,
+      confirmText:'Löschen', danger:true,
+      onConfirm:()=>{ DATA.characters = DATA.characters.filter(x=>x.id!==ch.id); saveData(); view='home'; render(); toast('Charakter gelöscht'); }
+    });
+  }
+
+  else if(action==='duplicateChar'){
+    const ch = DATA.characters.find(x=>x.id===el.dataset.id);
+    const copy = JSON.parse(JSON.stringify(ch));
+    copy.id = uid('c');
+    copy.values.name = (ch.values.name || 'Charakter') + ' (Kopie)';
+    DATA.characters.push(copy); saveData();
+    currentCharId = copy.id; render(); toast('Charakter dupliziert');
+  }
+
+  else if(action==='restartChar'){
+    const ch = DATA.characters.find(x=>x.id===el.dataset.id);
+    showConfirm({
+      title:'Neu starten?',
+      message:'Fortschritt, Fragmente/Buchstaben-Raster und Punkte-Raster werden zurückgesetzt, Ressourcen-Pools auf ihr Maximum gefüllt. Attribute, Ausrüstung und Name bleiben erhalten.',
+      confirmText:'Neu starten', danger:false,
+      onConfirm:()=>{
+        const tpl = tplOf(ch);
+        tpl.sections.forEach(sec=>sec.blocks.forEach(b=>{
+          if(b.type==='letterGrid'){ Object.keys(ch.values[b.id]).forEach(l=>ch.values[b.id][l]=false); }
+          else if(b.type==='iconPoints'){ ch.values[b.id]=b.max; }
+          else if(b.type==='resourcePool'){ ch.values[b.id].current = ch.values[b.id].max; }
+        }));
+        ch.values.progress_absatz=''; ch.values.progress_notes='';
+        saveData(); render(); toast('Charakter zurückgesetzt');
+      }
+    });
+  }
+
+  else if(action==='toggleSection'){
+    const key = currentCharId+'|'+el.dataset.sec;
+    expandedSections[key] = !expandedSections[key];
+    render();
+  }
+
+  else if(action==='rollDice'){
+    const bonusInput = document.getElementById('diceBonusInput');
+    const bonus = Number(bonusInput.value)||0;
+    const d1 = 1+Math.floor(Math.random()*6), d2 = 1+Math.floor(Math.random()*6);
+    const total = d1+d2+bonus;
+    const resEl = document.getElementById('diceResult');
+    resEl.innerHTML = `<span class="total">${total}</span>${d1} + ${d2}${bonus?' + Bonus '+bonus:''}`;
+    bonusInput.value = 0;
+  }
+
+  else if(action==='scaleClick'){
+    const ch=c(); const {block,row,val}=el.dataset; const v=Number(val);
+    const cur = ch.values[block][row];
+    ch.values[block][row] = (cur===v) ? v-1 : v;
+    saveData(); render();
+  }
+  else if(action==='pointsClick'){
+    const ch=c(); const block=el.dataset.block; const v=Number(el.dataset.val);
+    ch.values[block] = (ch.values[block]===v) ? v-1 : v;
+    saveData(); render();
+  }
+  else if(action==='letterClick'){
+    const ch=c(); const {block,letter}=el.dataset;
+    ch.values[block][letter] = !ch.values[block][letter];
+    saveData(); render();
+  }
+  else if(action==='arrRatingClick'){
+    const ch=c(); const {block,idx,val}=el.dataset; const v=Number(val); const i=Number(idx);
+    const cur = ch.values[block][i].rating;
+    ch.values[block][i].rating = (cur===v) ? v-1 : v;
+    saveData(); render();
+  }
+  else if(action==='listAdd'){
+    const ch=c(); const block=el.dataset.block;
+    ch.values[block].push('');
+    saveData(); render();
+    setTimeout(()=>{ const inputs=document.querySelectorAll(`[data-bind-listitem^="${block}|"]`); const last=inputs[inputs.length-1]; if(last) last.focus(); },0);
+  }
+  else if(action==='listRemove'){
+    const ch=c(); const {block,idx}=el.dataset;
+    ch.values[block].splice(Number(idx),1);
+    saveData(); render();
+  }
+
+  else if(action==='wordClick'){
+    const ch=c(); const {block,word}=el.dataset;
+    ch.values[block][word] = !ch.values[block][word];
+    saveData(); render();
+  }
+  else if(action==='tbBoxClick'){
+    const ch=c(); const {block,row,val}=el.dataset; const v=Number(val);
+    const cur = ch.values[block][row];
+    ch.values[block][row] = (cur===v) ? v-1 : v;
+    saveData(); render();
+  }
+  else if(action==='shipAdd'){
+    const ch=c(); const block=el.dataset.block;
+    ch.values[block].push({typ:'',name:'',mannschaft:'',kapazitaet:'',fracht:'',ankerplatz:''});
+    saveData(); render();
+  }
+  else if(action==='shipRemove'){
+    const ch=c(); const {block,idx}=el.dataset;
+    ch.values[block].splice(Number(idx),1);
+    saveData(); render();
+  }
+
+  else if(action==='exportData'){
+    const blob = new Blob([JSON.stringify(DATA,null,2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'spielbuch-charaktere-backup.json';
+    a.click();
+    toast('Backup exportiert');
+  }
+  else if(action==='importData'){
+    const inp = document.createElement('input');
+    inp.type='file'; inp.accept='application/json';
+    inp.onchange = ()=>{
+      const file = inp.files[0]; if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        try{
+          const parsed = JSON.parse(reader.result);
+          if(!parsed.characters) throw new Error('ungültig');
+          if(!parsed.templates) parsed.templates=[];
+          DATA = parsed; saveData(); view='home'; render(); toast('Backup geladen');
+        }catch(err){ alert('Diese Datei konnte nicht gelesen werden.'); }
+      };
+      reader.readAsText(file);
+    };
+    inp.click();
+  }
+});
+
+/* text/number/textarea bindings — delegated on input for live save */
+document.addEventListener('input', (e)=>{
+  const el = e.target;
+
+  const ch = DATA.characters.find(x=>x.id===currentCharId);
+  if(!ch) return;
+  if(el.dataset.bind){
+    ch.values[el.dataset.bind] = el.value;
+    saveData();
+    if(el.dataset.bind==='name'){
+      const h1 = document.querySelector('.head h1'); if(h1) h1.textContent = el.value || '(unbenannt)';
+    }
+  }
+  else if(el.dataset.bindSub){
+    const [block,key] = el.dataset.bindSub.split('|');
+    ch.values[block][key] = el.value; saveData();
+  }
+  else if(el.dataset.bindArr){
+    const [block,idx,key] = el.dataset.bindArr.split('|');
+    ch.values[block][Number(idx)][key] = el.value; saveData();
+  }
+  else if(el.dataset.bindListitem){
+    const [block,idx] = el.dataset.bindListitem.split('|');
+    ch.values[block][Number(idx)] = el.value; saveData();
+  }
+  else if(el.dataset.bindTb){
+    const [block,rowId] = el.dataset.bindTb.split('|');
+    ch.values[block][rowId] = el.value; saveData();
+  }
+  else if(el.dataset.bindShip){
+    const [block,idx,key] = el.dataset.bindShip.split('|');
+    ch.values[block][Number(idx)][key] = el.value; saveData();
+  }
+});
+</script>
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
